@@ -15,8 +15,8 @@ class Bird():
         angle = -angle
         body.apply_impulse_at_local_point(impulse.rotated(angle))
         shape = pm.Circle(body, radius, (0, 0))
-        shape.elasticity = 0.8  # 降低弹性，减少反弹
-        shape.friction = 0.6     # 增加摩擦力，减少滑行
+        shape.elasticity = 0.95
+        shape.friction = 1
         shape.collision_type = 0
         space.add(body, shape)
         self.body = body
@@ -32,8 +32,8 @@ class Pig():
         body = pm.Body(mass, inertia)
         body.position = x, y
         shape = pm.Circle(body, radius, (0, 0))
-        shape.elasticity = 0.7  # 猪的弹性较低
-        shape.friction = 0.8    # 猪的摩擦力较高
+        shape.elasticity = 0.95
+        shape.friction = 1
         shape.collision_type = 1
         space.add(body, shape)
         self.body = body
