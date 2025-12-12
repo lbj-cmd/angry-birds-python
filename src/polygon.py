@@ -12,8 +12,8 @@ class Polygon():
         body.position = Vec2d(*pos)
         shape = pm.Poly.create_box(body, (length, height))
         shape.color = (0, 0, 255)
-        shape.friction = 0.8  # 增加木块摩擦力
-        shape.elasticity = 0.3  # 降低木块弹性
+        shape.friction = 0.8   # 木块摩擦力较高
+        shape.elasticity = 0.5 # 木块弹性较低
         shape.collision_type = 2
         space.add(body, shape)
         self.body = body

@@ -7,6 +7,7 @@ current_path = os.getcwd()
 import pymunk as pm
 from characters import Bird
 from level import Level
+from trail_manager import TrailManager
 
 
 pygame.init()
@@ -74,26 +75,9 @@ BLACK = (0, 0, 0)
 WHITE = (255, 255, 255)
 sling_x, sling_y = 135, 450
 sling2_x, sling2_y = 160, 450
-score = 0
+score = 0  # 确保初始分数为0
 game_state = 0
-class TrailManager:
-    def __init__(self, max_length=50):
-        self.max_length = max_length
-        self.trail_points = []
-    
-    def add_point(self, point):
-        self.trail_points.append(point)
-        if len(self.trail_points) > self.max_length:
-            self.trail_points.pop(0)
-    
-    def clear(self):
-        self.trail_points = []
-    
-    def draw(self, screen):
-        for point in self.trail_points:
-            pygame.draw.circle(screen, WHITE, point, 5, 0)
-
-trail_manager = TrailManager()
+trail_manager = TrailManager(max_length=50)
 counter = 0
 restart_counter = False
 bonus_score_once = True
@@ -107,12 +91,12 @@ static_body = pm.Body(body_type=pm.Body.STATIC)
 static_lines = [pm.Segment(static_body, (0.0, 060.0), (1200.0, 060.0), 0.0)]
 static_lines1 = [pm.Segment(static_body, (1200.0, 060.0), (1200.0, 800.0), 0.0)]
 for line in static_lines:
-    line.elasticity = 0.3  # 降低地面弹性
-    line.friction = 0.9    # 增加地面摩擦力
+    line.elasticity = 0.95
+    line.friction = 1
     line.collision_type = 3
 for line in static_lines1:
-    line.elasticity = 0.3  # 降低墙面弹性
-    line.friction = 0.9    # 增加墙面摩擦力
+    line.elasticity = 0.95
+    line.friction = 1
     line.collision_type = 3
 space.add(static_body)
 for line in static_lines:
@@ -216,11 +200,14 @@ def draw_level_cleared():
         rect = pygame.Rect(300, 0, 600, 800)
         pygame.draw.rect(screen, BLACK, rect)
         screen.blit(level_cleared, (450, 90))
-        # 至少显示一颗星
-        screen.blit(star1, (310, 190))
-        if score >= level.two_star:
+        if score >= level.one_star and score <= level.two_star:
+            screen.blit(star1, (310, 190))
+        if score >= level.two_star and score <= level.three_star:
+            screen.blit(star1, (310, 190))
             screen.blit(star2, (500, 170))
         if score >= level.three_star:
+            screen.blit(star1, (310, 190))
+            screen.blit(star2, (500, 170))
             screen.blit(star3, (700, 200))
         screen.blit(score_level_cleared, (550, 400))
         screen.blit(replay_button, (510, 480))
@@ -394,19 +381,19 @@ while running:
                     # Resume in the paused screen
                     game_state = 0
                 if x_mouse > 500 and y_mouse > 300:
-                     # Restart in the paused screen
-                     restart()
-                     level.load_level()
-                     game_state = 0
-                     trail_manager.clear()
+                    # Restart in the paused screen
+                    restart()
+                    level.load_level()
+                    game_state = 0
+                    trail_manager.clear()
             if game_state == 3:
-                 # Restart in the failed level screen
-                 if x_mouse > 500 and x_mouse < 620 and y_mouse > 450:
-                     restart()
-                     level.load_level()
-                     game_state = 0
-                     trail_manager.clear()
-                     score = 0
+                # Restart in the failed level screen
+                if x_mouse > 500 and x_mouse < 620 and y_mouse > 450:
+                    restart()
+                    level.load_level()
+                    game_state = 0
+                    trail_manager.clear()
+                    score = 0
             if game_state == 4:
                 # Build next level
                 if x_mouse > 610 and y_mouse > 450:
@@ -414,9 +401,10 @@ while running:
                     level.number += 1
                     game_state = 0
                     level.load_level()
-                    score = 0
                     trail_manager.clear()
+                    score = 0
                     bonus_score_once = True
+                    game_state = 0
                 if x_mouse < 610 and x_mouse > 500 and y_mouse > 450:
                     # Restart in the level cleared screen
                     restart()
@@ -432,7 +420,7 @@ while running:
     rect = pygame.Rect(50, 0, 70, 220)
     screen.blit(sling_image, (138, 420), rect)
     # Draw the trail left behind
-    trail_manager.draw(screen)
+    trail_manager.draw(screen, color=WHITE, radius=5)
     # Draw the birds in the wait line
     if level.number_of_birds > 0:
         for i in range(level.number_of_birds-1):
@@ -461,16 +449,9 @@ while running:
         screen.blit(redbird, (x, y))
         pygame.draw.circle(screen, BLUE,
                            p, int(bird.shape.radius), 2)
-        
-        # Check bird velocity to manage trail
-        velocity = bird.shape.body.velocity.length
         if counter >= 3 and time.time() - t1 < 5:
-            if velocity > 10:  # Only add trail if bird is moving
-                trail_manager.add_point(p)
+            trail_manager.add_point(p)
             restart_counter = True
-        # Clear trail if bird is almost stationary
-        if velocity < 5:
-            trail_manager.clear()
     if restart_counter:
         counter = 0
         restart_counter = False
@@ -513,15 +494,14 @@ while running:
         column.draw_poly('columns', screen)
     for beam in beams:
         beam.draw_poly('beams', screen)
-    # Update physics with air damping
+    # Update physics with environmental damping
     dt = 1.0/50.0/2.
+    damping_factor = 0.995  # 降低空气阻尼系数，使小鸟能飞更远
+    for body in space.bodies:
+        if body.body_type == pm.Body.DYNAMIC:
+            body.velocity = body.velocity * damping_factor
+            body.angular_velocity = body.angular_velocity * 0.95  # 旋转阻尼
     for x in range(2):
-        # Apply air damping to all dynamic bodies
-        damping_factor = 0.998  # 空气阻尼系数，调整为较小的阻尼
-        for body in space.bodies:
-            if body.body_type == pm.Body.DYNAMIC:
-                body.velocity *= damping_factor
-                body.angular_velocity *= damping_factor * 0.99
         space.step(dt) # make two updates per frame for better stability
     # Drawing second part of the sling
     rect = pygame.Rect(0, 0, 60, 200)
