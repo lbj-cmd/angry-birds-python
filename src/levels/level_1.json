@@ -1,9 +1,0 @@
-{
-  "number_of_birds": 5,
-  "gravity": (0, -700),
-  "objects": [
-    {"type": "pig", "x": 500, "y": 400, "radius": 20},
-    {"type": "column", "x": 400, "y": 400, "width": 20, "height": 100},
-    {"type": "beam", "x": 450, "y": 350, "width": 100, "height": 20}
-  ]
-}

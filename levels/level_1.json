@@ -1,0 +1,18 @@
+{
+    "pigs": [
+        {"x": 500, "y": 400, "life": 100},
+        {"x": 600, "y": 400, "life": 100}
+    ],
+    "columns": [
+        {"x": 550, "y": 300, "width": 20, "height": 100},
+        {"x": 550, "y": 400, "width": 20, "height": 100}
+    ],
+    "beams": [
+        {"x": 530, "y": 350, "width": 60, "height": 20},
+        {"x": 530, "y": 450, "width": 60, "height": 20}
+    ],
+    "number_of_birds": 5,
+    "star_score_1": 10000,
+    "star_score_2": 20000,
+    "star_score_3": 30000
+}
