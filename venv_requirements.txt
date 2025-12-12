@@ -1,0 +1,6 @@
+cffi==2.0.0
+pycparser==2.23
+pygame==2.6.1
+pymunk==6.0.0
+setuptools==80.9.0
+wheel==0.45.1
