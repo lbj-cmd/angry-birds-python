@@ -7,27 +7,30 @@ current_path = os.getcwd()
 import pymunk as pm
 from characters import Bird
 from level import Level
+from trail_manager import TrailManager
 
 
 pygame.init()
 screen = pygame.display.set_mode((1200, 650))
+# 使用绝对路径加载图像资源
+resources_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "resources", "images")
 redbird = pygame.image.load(
-    "../resources/images/red-bird3.png").convert_alpha()
+    os.path.join(resources_path, "red-bird3.png")).convert_alpha()
 background2 = pygame.image.load(
-    "../resources/images/background3.png").convert_alpha()
+    os.path.join(resources_path, "background3.png")).convert_alpha()
 sling_image = pygame.image.load(
-    "../resources/images/sling-3.png").convert_alpha()
+    os.path.join(resources_path, "sling-3.png")).convert_alpha()
 full_sprite = pygame.image.load(
-    "../resources/images/full-sprite.png").convert_alpha()
+    os.path.join(resources_path, "full-sprite.png")).convert_alpha()
 rect = pygame.Rect(181, 1050, 50, 50)
 cropped = full_sprite.subsurface(rect).copy()
 pig_image = pygame.transform.scale(cropped, (30, 30))
 buttons = pygame.image.load(
-    "../resources/images/selected-buttons.png").convert_alpha()
+    os.path.join(resources_path, "selected-buttons.png")).convert_alpha()
 pig_happy = pygame.image.load(
-    "../resources/images/pig_failed.png").convert_alpha()
+    os.path.join(resources_path, "pig_failed.png")).convert_alpha()
 stars = pygame.image.load(
-    "../resources/images/stars-edited.png").convert_alpha()
+    os.path.join(resources_path, "stars-edited.png")).convert_alpha()
 rect = pygame.Rect(0, 0, 200, 200)
 star1 = stars.subsurface(rect).copy()
 rect = pygame.Rect(204, 0, 200, 200)
@@ -72,9 +75,9 @@ BLACK = (0, 0, 0)
 WHITE = (255, 255, 255)
 sling_x, sling_y = 135, 450
 sling2_x, sling2_y = 160, 450
-score = 0
+score = 0  # 确保初始分数为0
 game_state = 0
-bird_path = []
+trail_manager = TrailManager(max_length=50)
 counter = 0
 restart_counter = False
 bonus_score_once = True
@@ -134,7 +137,9 @@ def distance(xo, yo, x, y):
 
 def load_music():
     """Load the music"""
-    song1 = '../resources/sounds/angry-birds.ogg'
+    # 使用绝对路径加载音频资源
+    sounds_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "resources", "sounds")
+    song1 = os.path.join(sounds_path, 'angry-birds.ogg')
     pygame.mixer.music.load(song1)
     pygame.mixer.music.play(-1)
 
@@ -380,14 +385,14 @@ while running:
                     restart()
                     level.load_level()
                     game_state = 0
-                    bird_path = []
+                    trail_manager.clear()
             if game_state == 3:
                 # Restart in the failed level screen
                 if x_mouse > 500 and x_mouse < 620 and y_mouse > 450:
                     restart()
                     level.load_level()
                     game_state = 0
-                    bird_path = []
+                    trail_manager.clear()
                     score = 0
             if game_state == 4:
                 # Build next level
@@ -396,15 +401,16 @@ while running:
                     level.number += 1
                     game_state = 0
                     level.load_level()
+                    trail_manager.clear()
                     score = 0
-                    bird_path = []
                     bonus_score_once = True
+                    game_state = 0
                 if x_mouse < 610 and x_mouse > 500 and y_mouse > 450:
                     # Restart in the level cleared screen
                     restart()
                     level.load_level()
                     game_state = 0
-                    bird_path = []
+                    trail_manager.clear()
                     score = 0
     x_mouse, y_mouse = pygame.mouse.get_pos()
     # Draw background
@@ -414,8 +420,7 @@ while running:
     rect = pygame.Rect(50, 0, 70, 220)
     screen.blit(sling_image, (138, 420), rect)
     # Draw the trail left behind
-    for point in bird_path:
-        pygame.draw.circle(screen, WHITE, point, 5, 0)
+    trail_manager.draw(screen, color=WHITE, radius=5)
     # Draw the birds in the wait line
     if level.number_of_birds > 0:
         for i in range(level.number_of_birds-1):
@@ -445,7 +450,7 @@ while running:
         pygame.draw.circle(screen, BLUE,
                            p, int(bird.shape.radius), 2)
         if counter >= 3 and time.time() - t1 < 5:
-            bird_path.append(p)
+            trail_manager.add_point(p)
             restart_counter = True
     if restart_counter:
         counter = 0
@@ -489,8 +494,13 @@ while running:
         column.draw_poly('columns', screen)
     for beam in beams:
         beam.draw_poly('beams', screen)
-    # Update physics
+    # Update physics with environmental damping
     dt = 1.0/50.0/2.
+    damping_factor = 0.995  # 降低空气阻尼系数，使小鸟能飞更远
+    for body in space.bodies:
+        if body.body_type == pm.Body.DYNAMIC:
+            body.velocity = body.velocity * damping_factor
+            body.angular_velocity = body.angular_velocity * 0.95  # 旋转阻尼
     for x in range(2):
         space.step(dt) # make two updates per frame for better stability
     # Drawing second part of the sling
