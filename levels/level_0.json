@@ -1,0 +1,20 @@
+{
+    "pigs": [
+        {"x": 980, "y": 100, "life": 20},
+        {"x": 985, "y": 182, "life": 20}
+    ],
+    "columns": [
+        {"x": 950, "y": 80, "width": 20, "height": 85},
+        {"x": 1010, "y": 80, "width": 20, "height": 85},
+        {"x": 950, "y": 200, "width": 20, "height": 85},
+        {"x": 1010, "y": 200, "width": 20, "height": 85}
+    ],
+    "beams": [
+        {"x": 980, "y": 150, "width": 85, "height": 20},
+        {"x": 980, "y": 240, "width": 85, "height": 20}
+    ],
+    "number_of_birds": 4,
+    "one_star": 30000,
+    "two_star": 40000,
+    "three_star": 60000
+}

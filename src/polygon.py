@@ -2,6 +2,7 @@ import pymunk as pm
 from pymunk import Vec2d
 import pygame
 import math
+import os
 
 
 class Polygon():
@@ -16,8 +17,11 @@ class Polygon():
         space.add(body, shape)
         self.body = body
         self.shape = shape
-        wood = pygame.image.load("../resources/images/wood.png").convert_alpha()
-        wood2 = pygame.image.load("../resources/images/wood2.png").convert_alpha()
+        
+        # 使用绝对路径加载图像资源
+        resources_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), "resources", "images")
+        wood = pygame.image.load(os.path.join(resources_path, "wood.png")).convert_alpha()
+        wood2 = pygame.image.load(os.path.join(resources_path, "wood2.png")).convert_alpha()
         rect = pygame.Rect(251, 357, 86, 22)
         self.beam_image = wood.subsurface(rect).copy()
         rect = pygame.Rect(16, 252, 22, 84)
