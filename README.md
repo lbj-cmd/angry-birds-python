@@ -1,33 +1,67 @@
 Angry Birds in Python
 =====================
+
 [Youtube Video](https://www.youtube.com/watch?v=B7G5JtCFepE&feature=youtu.be)
 
-![Alt text](/resources/images/angry-birds-image.png?raw=true "angry-birds")
+![Angry Birds Game](resources/images/angry-birds-image.png)
 
-Requirements
-------------
+## 环境要求
+
+- Python 3.7 或更高版本
+- pygame 2.6.1
+- pymunk 6.0.0
+
+## 安装依赖
+
 ```bash
-pip install -r requirements.txt
+# 创建虚拟环境（推荐）
+python -m venv .venv
+
+# 激活虚拟环境
+# Windows:
+.venv\Scripts\activate
+# macOS/Linux:
+# source .venv/bin/activate
+
+# 安装依赖包
+pip install -r venv_requirements.txt
 ```
 
-To play
--------
-1. Clone the project.
-2. Open the src folder.
-3. `python main.py`
+## 运行游戏
 
-Zero Gravity
-------------
-![Alt text](/resources/images/gravity-zero.png?raw=true "angry-birds")
-* To activate the "zero gravity mode" press key s.
-* To back to normal mode press key n.
+### 方法一：使用命令行
+```bash
+cd src
+python main.py
+```
 
-Activate &  Deactivate the wall
--------------------------------
-![Alt text](/resources/images/walls.png?raw=true "angry-birds")
-* To activate or deactivate the wall press key w.
+### 方法二：使用批处理文件（Windows）
+双击运行 `run_game.bat` 文件
 
-Join the project
-----------------
-The project is Open Source. Feel free to contribute.
-Please help me to keep this project updated! Thanks you very much :)
+### 方法三：使用Python直接运行
+```bash
+python src/main.py
+```
+
+## 游戏控制
+
+### 零重力模式
+- 按 `S` 键激活零重力模式
+- 按 `N` 键回到正常模式
+
+### 墙壁开关
+- 按 `W` 键激活或关闭墙壁
+
+### 游戏操作
+- 鼠标左键点击并拖拽弹弓发射小鸟
+- ESC 键退出游戏
+
+## 关卡选择
+- 游戏包含多个关卡
+- 通关后可点击"Next"进入下一关
+- 失败时可点击"Replay"重新开始
+
+## 贡献
+该项目是开源项目，欢迎贡献代码！
+
+请帮助我们保持项目更新！非常感谢 :)
